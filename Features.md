@@ -1,7 +1,5 @@
 Detailed explanations and practical examples for all htswap features.
 
-
-
 ## Core Features
 
 ### Dynamic Content Swapping
@@ -53,6 +51,23 @@ Or opt in entire sections:
 </div>
 <main id="content">
   <!-- All nav links will swap #content -->
+</main>
+```
+
+It's also possible to opt-out certain links using `data-htlocked`:
+
+```html
+<div data-htswap="#content">
+  <nav>
+    <a href="/products">Products</a>
+    <a href="/about">About</a>
+    <a href="/external-site" data-htlocked target="_blank"> <!-- This link works normally, while the others will be swapped -->
+      Partner Site
+    </a>
+  </nav>
+</div>
+<main id="content">
+  <!-- Content -->
 </main>
 ```
 
@@ -588,30 +603,6 @@ Server response:
 ```
 
 The entire card element is replaced, including its class name.
-
----
-
-### Opt-out with data-htlocked
-
-Even when an element is within a `data-htswap` container, adding `data-htlocked` makes it behave as a normal anchor or form.
-
-```html
-<div data-htswap="#content">
-  <nav>
-    <a href="/products">Products</a>
-    <a href="/about">About</a>
-    <a href="/external-site" data-htlocked target="_blank">
-      Partner Site
-    </a>
-  </nav>
-</div>
-
-<main id="content">
-  <!-- Content -->
-</main>
-```
-
-The "Products" and "About" links use htswap, but "Partner Site" performs a normal navigation (useful for external links or links that open in new tabs).
 
 ---
 
