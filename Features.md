@@ -1,6 +1,6 @@
 Detailed explanations and practical examples for all htswap features.
 
-## Core Features
+## Underlying Features
 
 ### Dynamic Content Swapping
 
@@ -78,6 +78,22 @@ It's also possible to opt-out certain links using `data-htlocked`:
 Since htswap progressively enhances standard HTML elements, users without JavaScript still get fully functional links and forms—they just experience full page reloads instead of dynamic swaps. Your `<a href="/page">` still navigates and your `<form action="/submit">` still submits, even with JS disabled.
 
 ---
+
+### Smart Defaults
+
+Ctrl+Click Bypass: holding Ctrl (or Cmd on Mac) while clicking bypasses htswap for normal navigation. Users can Ctrl+Click to open in new tab, Shift+Click to open in new window, or right-click to access the context menu. This ensures htswap doesn't interfere with standard browser navigation patterns.
+
+Form Duplicate Prevention: when a form is submitted, htswap disables the submit button until the request completes, preventing users from accidentally submitting the same form multiple times. The button becomes disabled immediately on submit, remains disabled while the request processes, and becomes enabled again after the response returns.
+
+Request Header: htswap sends an `x-htswap` header with each request containing the selector being swapped. The server can use this to determine whether to return a full page or partial content.
+
+Timeout Control: htswap cancels requests that take longer than 4 seconds, preventing indefinite waits. When timeout occurs, the request is aborted, `aria-busy` is set back to `false`, form submit buttons are re-enabled, and no content swap occurs.
+
+Automatic Rebinding: after content is swapped, new anchors and forms in the swapped content are automatically activated with htswap (if data-htswap is used) without requiring manual re-initialization.
+
+---
+
+## Core Features
 
 ### Preserved Inlines
 
@@ -603,88 +619,6 @@ Server response:
 ```
 
 The entire card element is replaced, including its class name.
-
----
-
-## Underlying Features
-
-### Ctrl+Click Bypass
-
-Holding Ctrl (or Cmd on Mac) while clicking bypasses htswap for normal navigation. Users can Ctrl+Click to open in new tab, Shift+Click to open in new window, or right-click to access the context menu. This ensures htswap doesn't interfere with standard browser navigation patterns.
-
----
-
-### Form Duplicate Prevention
-
-When a form is submitted, htswap disables the submit button until the request completes, preventing users from accidentally submitting the same form multiple times. The button becomes disabled immediately on submit, remains disabled while the request processes, and becomes enabled again after the response returns.
-
----
-
-### Request Headers
-
-htswap sends an `x-htswap` header with each request containing the selector being swapped. The server can use this to determine whether to return a full page or partial content.
-
-Node.js/Express example:
-
-```javascript
-app.get('/products', (req, res) => {
-  const products = getProducts();
-
-  if (req.headers['x-htswap']) {
-    // htswap request - return only the content
-    res.send(`
-      <div id="product-list">
-        ${products.map(p => `<div class="product">${p.name}</div>`).join('')}
-      </div>
-    `);
-  } else {
-    // Normal request - return full page
-    res.render('products-page', { products });
-  }
-});
-```
-
-This allows the same endpoint to serve both full HTML pages for no-JS users and initial page loads, as well as partial HTML for htswap updates. The header value is the selector being swapped (e.g., `"#content"` or `"#header,#footer"`).
-
----
-
-### Timeout Control
-
-htswap uses AbortController to cancel requests that take longer than 4 seconds, preventing indefinite waits. When timeout occurs, the request is aborted, `aria-busy` is set back to `false`, form submit buttons are re-enabled, and no content swap occurs.
-
-For long-running operations, consider:
-- Returning immediate feedback and polling for completion
-- Using loading states with progress indicators
-- Processing in background and notifying via WebSocket
-
----
-
-### Automatic Rebinding
-
-After content is swapped, new anchors and forms in the swapped content are automatically bound to htswap without requiring manual re-initialization.
-
-```html
-<!-- Initial page -->
-<body data-htswap="#content">
-  <main id="content">
-    <h1>Products</h1>
-    <a href="/products/1">Product 1</a>
-  </main>
-</body>
-```
-
-When you click "Product 1", the server returns:
-
-```html
-<main id="content">
-  <h1>Product 1 Details</h1>
-  <p>Description...</p>
-  <a href="/products/2">Next Product</a>
-  <a href="/products">Back to List</a>
-</main>
-```
-
-Both new links automatically work with htswap—no manual binding needed. This happens automatically for all swapped content, including content loaded via `beforeend`, `afterbegin`, or any other swap mode.
 
 ***
 
