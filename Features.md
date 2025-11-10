@@ -615,6 +615,8 @@ The "Products" and "About" links use htswap, but "Partner Site" performs a norma
 
 ---
 
+## Underlying Features
+
 ### Ctrl+Click Bypass
 
 Holding Ctrl (or Cmd on Mac) while clicking bypasses htswap for normal navigation. Users can Ctrl+Click to open in new tab, Shift+Click to open in new window, or right-click to access the context menu. This ensures htswap doesn't interfere with standard browser navigation patterns.
